@@ -1,22 +1,34 @@
 # Independent product site release
 
 The source contract owns `sem-lang.taiper.org` in the explicit parent zone
-`taiper.org`. The immutable tag is `site/semantic-language/v<contract version>`.
-Build and archive preparation run without Cloudflare credentials and bind the
-exact source, target and every asset hash. This product target is independent
-from the parent's other site and does not expose private CLI source.
+`taiper.org`. This Worker is independent from the parent's other site.
 
-The deployment job requires effective native Environment reviewers, its dedicated
-secret and matching account/zone/production binding/rollback metadata. It cannot
-create the initial Worker, domain binding or DNS records. Those prerequisites
-and the first read-back remain coela-oss/coela-release#110. No tag, Environment,
-credential or provider setting is created by this source change.
+## Normal production release
 
-A shared install root is explicit. The application is typechecked/generated from
-that owner's locked dependency tree; no sibling checkout is needed. Unknown
-zone/host, path escapes, changed archive bytes and unverified replay are refused.
+Merge via pull request and wait for both required CI workflows to succeed for
+the same main commit. GitHub prepares an archive without Cloudflare credentials
+and binds the exact source, target, and every asset hash. Approve only one
+protected production run for the exact commit and archive.
 
-The new product target has `deploymentEnabled: false`. Even an already enabled
-parent repository cannot enter its production Environment or deploy this target
-until the initial provider/security acceptance is recorded and this flag is
-reviewed. Candidate build/pack remains independent of that activation.
+The existing `site-production-semantic-language` Environment requires native
+reviewers and explicitly allows `main`, without removing its existing tag rule.
+Both `SITE_DEPLOY_ENABLED` and `SITE_AUTO_MAIN_DEPLOY_ENABLED` must be `true`.
+Keep required PR and CI rules in force without bypass.
+
+- `CLOUDFLARE_WORKER_DEPLOY_TOKEN`: Individual Workers Editor limited to
+  `semantic-language-site`, passed only to Wrangler for the write.
+- `CLOUDFLARE_OBSERVE_TOKEN`: Workers Metadata Read-Only plus Zone Read and DNS
+  Read for `taiper.org`, used to verify the existing production binding,
+  rollback metadata, DNS, and disabled preview/worker-subdomain exposure.
+
+The deployment does not create the initial Worker, a domain binding, DNS
+records, or a preview. Verify the exact live assets and routes and preserve the
+receipt. Do not replay a deployment when its outcome is uncertain. The existing
+shared install root and pinned toolchain remain in use.
+
+## Exceptional tag release
+
+The separately approved first push of `site/semantic-language/v<contract version>`
+keeps the existing tag workflow, Environment review and
+`CLOUDFLARE_DEPLOY_TOKEN`. Main deployments never fall back to that token.
+Release artifacts and receipts are retained for 90 days.
